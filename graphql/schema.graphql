@@ -1,0 +1,315 @@
+"""
+Dividend.properties GraphQL Schema v1
+"""
+
+scalar DateTime
+scalar Date
+scalar JSON
+scalar Money
+
+enum AssetType {
+  RESIDENTIAL_RENTAL
+  COMMERCIAL_RENTAL
+  APARTMENT
+  WAREHOUSE
+  FARMLAND
+  SOLAR_FARM
+  WIND_FARM
+  TIMBERLAND
+  DATA_CENTER
+  FIBER_NETWORK
+  CELL_TOWER
+  GPU_CLUSTER
+  ROYALTY
+  INTELLECTUAL_PROPERTY
+  PATENT
+  MUSIC_CATALOG
+  REVENUE_SHARE
+  OTHER
+}
+
+enum AssetStatus {
+  DRAFT
+  ACTIVE
+  REGISTERED
+  ARCHIVED
+  SUSPENDED
+}
+
+enum DividendStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum OwnerType {
+  INDIVIDUAL
+  ENTITY
+  TRUST
+  FUND
+  REIT
+}
+
+type MoneyAmount {
+  amount: Float!
+  currency: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type Asset implements Node {
+  id: ID!
+  name: String!
+  type: AssetType!
+  status: AssetStatus!
+  description: String
+  valuation: MoneyAmount
+  legalOwner: Owner
+  distributionSchedule: String
+  complianceStatus: String
+  smartContractAddress: String
+  metadata: JSON
+  ownership: [Ownership!]!
+  dividends(first: Int, after: String, status: DividendStatus): DividendConnection!
+  revenue(first: Int, after: String): RevenueConnection!
+  documents(first: Int, after: String): DocumentConnection!
+  auditEvents(first: Int, after: String): AuditEventConnection!
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+type Owner implements Node {
+  id: ID!
+  type: OwnerType!
+  name: String!
+  email: String
+  complianceStatus: String
+  assets: [Asset!]!
+  ownershipRecords: [Ownership!]!
+  createdAt: DateTime!
+}
+
+type Ownership implements Node {
+  id: ID!
+  asset: Asset!
+  owner: Owner!
+  percentage: Float!
+  beneficial: Boolean!
+  effectiveDate: Date
+  createdAt: DateTime!
+}
+
+type Dividend implements Node {
+  id: ID!
+  asset: Asset!
+  amount: MoneyAmount!
+  status: DividendStatus!
+  schedule: String
+  periodStart: Date
+  periodEnd: Date
+  issuedAt: DateTime
+  createdAt: DateTime!
+}
+
+type Revenue implements Node {
+  id: ID!
+  asset: Asset!
+  amount: MoneyAmount!
+  period: Date!
+  source: String
+  description: String
+  createdAt: DateTime!
+}
+
+type Document implements Node {
+  id: ID!
+  asset: Asset!
+  type: String!
+  name: String!
+  url: String
+  sizeBytes: Int
+  mimeType: String
+  createdAt: DateTime!
+}
+
+type AuditEvent implements Node {
+  id: ID!
+  action: String!
+  actor: Actor!
+  resource: Resource!
+  previousValue: JSON
+  newValue: JSON
+  reason: String
+  signature: String
+  timestamp: DateTime!
+}
+
+type Actor {
+  id: ID!
+  type: String!
+  ipAddress: String
+}
+
+type Resource {
+  type: String!
+  id: ID!
+}
+
+type Organization implements Node {
+  id: ID!
+  name: String!
+  slug: String!
+  assets(first: Int, after: String, status: AssetStatus, search: String): AssetConnection!
+  members: [User!]!
+  createdAt: DateTime!
+}
+
+type User implements Node {
+  id: ID!
+  email: String!
+  name: String
+  role: String!
+  organization: Organization
+  createdAt: DateTime!
+}
+
+interface Node {
+  id: ID!
+}
+
+type AssetConnection {
+  edges: [AssetEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+
+type AssetEdge {
+  node: Asset!
+  cursor: String!
+}
+
+type DividendConnection {
+  edges: [DividendEdge!]!
+  pageInfo: PageInfo!
+}
+
+type DividendEdge {
+  node: Dividend!
+  cursor: String!
+}
+
+type RevenueConnection {
+  edges: [RevenueEdge!]!
+  pageInfo: PageInfo!
+}
+
+type RevenueEdge {
+  node: Revenue!
+  cursor: String!
+}
+
+type DocumentConnection {
+  edges: [DocumentEdge!]!
+  pageInfo: PageInfo!
+}
+
+type DocumentEdge {
+  node: Document!
+  cursor: String!
+}
+
+type AuditEventConnection {
+  edges: [AuditEventEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AuditEventEdge {
+  node: AuditEvent!
+  cursor: String!
+}
+
+type Query {
+  node(id: ID!): Node
+  asset(id: ID!): Asset
+  assets(first: Int, after: String, type: AssetType, status: AssetStatus, search: String): AssetConnection!
+  owner(id: ID!): Owner
+  owners(first: Int, after: String, type: OwnerType): [Owner!]!
+  dividend(id: ID!): Dividend
+  dividends(first: Int, after: String, assetId: ID, status: DividendStatus): DividendConnection!
+  auditEvents(first: Int, after: String, resourceType: String, resourceId: ID): AuditEventConnection!
+  organization(id: ID!): Organization
+  me: User
+  revenueForecast(assetId: ID!, months: Int): [RevenueForecast!]!
+}
+
+type RevenueForecast {
+  period: Date!
+  projectedAmount: MoneyAmount!
+  confidence: Float
+}
+
+input AssetCreateInput {
+  name: String!
+  type: AssetType!
+  description: String
+  valuation: MoneyInput
+  legalOwnerId: ID
+  distributionSchedule: String
+  metadata: JSON
+}
+
+input MoneyInput {
+  amount: Float!
+  currency: String!
+}
+
+input OwnershipTransferInput {
+  ownershipId: ID!
+  toOwnerId: ID!
+  percentage: Float!
+  effectiveDate: Date
+  reason: String
+}
+
+input DividendCreateInput {
+  assetId: ID!
+  amount: MoneyInput!
+  schedule: String
+  periodStart: Date
+  periodEnd: Date
+}
+
+type Mutation {
+  createAsset(input: AssetCreateInput!): Asset!
+  updateAsset(id: ID!, name: String, description: String, valuation: MoneyInput, metadata: JSON): Asset!
+  deleteAsset(id: ID!): Boolean!
+  createOwner(type: OwnerType!, name: String!, email: String): Owner!
+  transferOwnership(input: OwnershipTransferInput!): Ownership!
+  createDividend(input: DividendCreateInput!): Dividend!
+  issueDividend(id: ID!): Dividend!
+  cancelDividend(id: ID!): Dividend!
+  recordRevenue(assetId: ID!, amount: MoneyInput!, period: Date!, source: String): Revenue!
+  registerAsset(assetId: ID!, titleHolderId: ID!, jurisdiction: String!): Asset!
+}
+
+type Subscription {
+  assetUpdated(assetId: ID): Asset!
+  dividendPaid(assetId: ID): Dividend!
+  ownershipTransferred(assetId: ID): Ownership!
+  auditEventCreated(resourceId: ID): AuditEvent!
+  eventStream(types: [String!]): Event!
+}
+
+type Event {
+  id: ID!
+  type: String!
+  data: JSON!
+  createdAt: DateTime!
+}

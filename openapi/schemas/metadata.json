@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.dividend.properties/v1/metadata.json",
+  "title": "Metadata",
+  "type": "object",
+  "additionalProperties": {
+    "type": "string",
+    "maxLength": 500
+  },
+  "maxProperties": 50
+}

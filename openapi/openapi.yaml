@@ -1,0 +1,2024 @@
+openapi: 3.1.0
+info:
+  title: Dividend.properties API
+  version: 1.0.0
+  description: |
+    Infrastructure API for registering, managing, auditing, and distributing income
+    from dividend-producing assets.
+
+    ## Authentication
+    All requests require authentication via API key, OAuth 2.0 bearer token, or JWT.
+
+    ## Versioning
+  contact:
+    name: Dividend.properties Developer Support
+    url: https://docs.dividend.properties
+    email: developers@dividend.properties
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.dividend.properties/v1
+    description: Production
+  - url: https://api.sandbox.dividend.properties/v1
+    description: Sandbox
+
+security:
+  - bearerAuth: []
+  - apiKeyAuth: []
+
+tags:
+  - name: Assets
+    description: Dividend-producing asset management
+  - name: Owners
+    description: Legal and beneficial owners
+  - name: Ownership
+    description: Ownership records and transfers
+  - name: Dividends
+    description: Distribution scheduling and issuance
+  - name: Revenue
+    description: Revenue recording and forecasting
+  - name: Documents
+    description: Asset documents and files
+  - name: Registry
+    description: Asset title registry
+  - name: Audit
+    description: Immutable audit trail
+  - name: Compliance
+    description: KYC, AML, and regulatory compliance
+  - name: Notifications
+    description: Notification delivery
+  - name: Webhooks
+    description: Webhook endpoint management
+  - name: Events
+    description: Event stream and subscriptions
+  - name: Organizations
+    description: Multi-tenant organizations
+  - name: Users
+    description: User management
+
+paths:
+  /assets:
+    get:
+      operationId: listAssets
+      tags: [Assets]
+      summary: List assets
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - $ref: '#/components/parameters/endingBefore'
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetType'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetStatus'
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of assets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetList'
+    post:
+      operationId: createAsset
+      tags: [Assets]
+      summary: Create an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCreate'
+      responses:
+        '201':
+          description: Asset created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /assets/{assetId}:
+    parameters:
+      - $ref: '#/components/parameters/assetId'
+    get:
+      operationId: getAsset
+      tags: [Assets]
+      summary: Retrieve an asset
+      responses:
+        '200':
+          description: Asset details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateAsset
+      tags: [Assets]
+      summary: Update an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetUpdate'
+      responses:
+        '200':
+          description: Updated asset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+    delete:
+      operationId: deleteAsset
+      tags: [Assets]
+      summary: Delete an asset
+      responses:
+        '204':
+          description: Asset deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /owners:
+    get:
+      operationId: listOwners
+      tags: [Owners]
+      summary: List owners
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/OwnerType'
+      responses:
+        '200':
+          description: Paginated list of owners
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerList'
+    post:
+      operationId: createOwner
+      tags: [Owners]
+      summary: Create an owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerCreate'
+      responses:
+        '201':
+          description: Owner created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Owner'
+
+  /owners/{ownerId}:
+    parameters:
+      - $ref: '#/components/parameters/ownerId'
+    get:
+      operationId: getOwner
+      tags: [Owners]
+      summary: Retrieve an owner
+      responses:
+        '200':
+          description: Owner details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Owner'
+    patch:
+      operationId: updateOwner
+      tags: [Owners]
+      summary: Update an owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerUpdate'
+      responses:
+        '200':
+          description: Updated owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Owner'
+
+  /ownership:
+    get:
+      operationId: listOwnership
+      tags: [Ownership]
+      summary: List ownership records
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: asset_id
+          in: query
+          schema:
+            type: string
+        - name: owner_id
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ownership records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnershipList'
+    post:
+      operationId: createOwnership
+      tags: [Ownership]
+      summary: Create ownership record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipCreate'
+      responses:
+        '201':
+          description: Ownership created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ownership'
+
+  /ownership/{ownershipId}:
+    parameters:
+      - $ref: '#/components/parameters/ownershipId'
+    get:
+      operationId: getOwnership
+      tags: [Ownership]
+      summary: Retrieve ownership record
+      responses:
+        '200':
+          description: Ownership details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ownership'
+    patch:
+      operationId: updateOwnership
+      tags: [Ownership]
+      summary: Update ownership
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipUpdate'
+      responses:
+        '200':
+          description: Updated ownership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ownership'
+
+  /ownership/{ownershipId}/transfer:
+    parameters:
+      - $ref: '#/components/parameters/ownershipId'
+    post:
+      operationId: transferOwnership
+      tags: [Ownership]
+      summary: Transfer ownership
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipTransfer'
+      responses:
+        '200':
+          description: Ownership transferred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ownership'
+
+  /ownership/{ownershipId}/split:
+    parameters:
+      - $ref: '#/components/parameters/ownershipId'
+    post:
+      operationId: splitOwnership
+      tags: [Ownership]
+      summary: Split ownership among multiple owners
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipSplit'
+      responses:
+        '200':
+          description: Ownership split
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnershipList'
+
+  /ownership/{ownershipId}/merge:
+    parameters:
+      - $ref: '#/components/parameters/ownershipId'
+    post:
+      operationId: mergeOwnership
+      tags: [Ownership]
+      summary: Merge ownership records
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipMerge'
+      responses:
+        '200':
+          description: Ownership merged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ownership'
+
+  /ownership/history:
+    get:
+      operationId: getOwnershipHistory
+      tags: [Ownership]
+      summary: Historical ownership records
+      parameters:
+        - name: asset_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+      responses:
+        '200':
+          description: Ownership history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnershipHistoryList'
+
+  /dividends:
+    get:
+      operationId: listDividends
+      tags: [Dividends]
+      summary: List dividends
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: asset_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DividendStatus'
+      responses:
+        '200':
+          description: Dividend list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DividendList'
+    post:
+      operationId: createDividend
+      tags: [Dividends]
+      summary: Create a dividend distribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DividendCreate'
+      responses:
+        '201':
+          description: Dividend created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dividend'
+
+  /dividends/{dividendId}:
+    parameters:
+      - $ref: '#/components/parameters/dividendId'
+    get:
+      operationId: getDividend
+      tags: [Dividends]
+      summary: Retrieve a dividend
+      responses:
+        '200':
+          description: Dividend details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dividend'
+    patch:
+      operationId: updateDividend
+      tags: [Dividends]
+      summary: Update a dividend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DividendUpdate'
+      responses:
+        '200':
+          description: Updated dividend
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dividend'
+
+  /dividends/{dividendId}/issue:
+    parameters:
+      - $ref: '#/components/parameters/dividendId'
+    post:
+      operationId: issueDividend
+      tags: [Dividends]
+      summary: Issue a dividend distribution
+      responses:
+        '200':
+          description: Dividend issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dividend'
+
+  /dividends/{dividendId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/dividendId'
+    post:
+      operationId: cancelDividend
+      tags: [Dividends]
+      summary: Cancel a pending dividend
+      responses:
+        '200':
+          description: Dividend cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dividend'
+
+  /revenue:
+    get:
+      operationId: listRevenue
+      tags: [Revenue]
+      summary: List revenue records
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: asset_id
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Revenue list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueList'
+    post:
+      operationId: createRevenue
+      tags: [Revenue]
+      summary: Record revenue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevenueCreate'
+      responses:
+        '201':
+          description: Revenue recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revenue'
+
+  /revenue/forecast:
+    get:
+      operationId: forecastRevenue
+      tags: [Revenue]
+      summary: Revenue forecast
+      parameters:
+        - name: asset_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        '200':
+          description: Revenue forecast
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueForecast'
+
+  /revenue/reports:
+    get:
+      operationId: getRevenueReports
+      tags: [Revenue]
+      summary: Income reports
+      parameters:
+        - name: asset_id
+          in: query
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [monthly, quarterly, annual]
+      responses:
+        '200':
+          description: Income report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueReport'
+
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [Documents]
+      summary: List documents
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: asset_id
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/DocumentType'
+      responses:
+        '200':
+          description: Document list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentList'
+    post:
+      operationId: uploadDocument
+      tags: [Documents]
+      summary: Upload a document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, asset_id, type]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                asset_id:
+                  type: string
+                type:
+                  $ref: '#/components/schemas/DocumentType'
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+
+  /documents/{documentId}:
+    parameters:
+      - $ref: '#/components/parameters/documentId'
+    get:
+      operationId: getDocument
+      tags: [Documents]
+      summary: Retrieve document metadata
+      responses:
+        '200':
+          description: Document details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+    delete:
+      operationId: deleteDocument
+      tags: [Documents]
+      summary: Delete a document
+      responses:
+        '204':
+          description: Document deleted
+
+  /registry:
+  /registry/register:
+    post:
+      operationId: registerAsset
+      tags: [Registry]
+      summary: Register an asset in the registry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistryRegister'
+      responses:
+        '201':
+          description: Asset registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/{registryId}:
+    parameters:
+      - name: registryId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getRegistryEntry
+      tags: [Registry]
+      summary: Retrieve registry entry
+      responses:
+        '200':
+          description: Registry entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+    patch:
+      operationId: updateRegistry
+      tags: [Registry]
+      summary: Update registry entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistryUpdate'
+      responses:
+        '200':
+          description: Updated registry entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/{registryId}/transfer:
+    parameters:
+      - name: registryId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: transferTitle
+      tags: [Registry]
+      summary: Transfer asset title
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TitleTransfer'
+      responses:
+        '200':
+          description: Title transferred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/{registryId}/archive:
+    parameters:
+      - name: registryId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: archiveAsset
+      tags: [Registry]
+      summary: Archive an asset
+      responses:
+        '200':
+          description: Asset archived
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/{registryId}/restore:
+    parameters:
+      - name: registryId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAsset
+      tags: [Registry]
+      summary: Restore an archived asset
+      responses:
+        '200':
+          description: Asset restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryEntry'
+
+  /audit:
+    get:
+      operationId: listAuditEvents
+      tags: [Audit]
+      summary: List audit events
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: resource_type
+          in: query
+          schema:
+            type: string
+        - name: resource_id
+          in: query
+          schema:
+            type: string
+        - name: actor_id
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventList'
+
+  /audit/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAuditEvent
+      tags: [Audit]
+      summary: Retrieve an audit event
+      responses:
+        '200':
+          description: Audit event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEvent'
+
+  /compliance/checks:
+    get:
+      operationId: listComplianceChecks
+      tags: [Compliance]
+      summary: List compliance checks
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: owner_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ComplianceStatus'
+      responses:
+        '200':
+          description: Compliance checks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheckList'
+    post:
+      operationId: createComplianceCheck
+      tags: [Compliance]
+      summary: Initiate a compliance check
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplianceCheckCreate'
+      responses:
+        '201':
+          description: Compliance check initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheck'
+
+  /compliance/checks/{checkId}:
+    parameters:
+      - name: checkId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getComplianceCheck
+      tags: [Compliance]
+      summary: Retrieve compliance check
+      responses:
+        '200':
+          description: Compliance check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheck'
+
+  /notifications:
+    post:
+      operationId: sendNotification
+      tags: [Notifications]
+      summary: Send a notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationCreate'
+      responses:
+        '201':
+          description: Notification sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+
+  /webhooks:
+    get:
+      operationId: listWebhooks
+      tags: [Webhooks]
+      summary: List webhook endpoints
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+      responses:
+        '200':
+          description: Webhook list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookList'
+    post:
+      operationId: createWebhook
+      tags: [Webhooks]
+      summary: Create a webhook endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookCreate'
+      responses:
+        '201':
+          description: Webhook created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webhook'
+
+  /webhooks/{webhookId}:
+    parameters:
+      - name: webhookId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getWebhook
+      tags: [Webhooks]
+      summary: Retrieve webhook endpoint
+      responses:
+        '200':
+          description: Webhook details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webhook'
+    patch:
+      operationId: updateWebhook
+      tags: [Webhooks]
+      summary: Update webhook endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookUpdate'
+      responses:
+        '200':
+          description: Updated webhook
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webhook'
+    delete:
+      operationId: deleteWebhook
+      tags: [Webhooks]
+      summary: Delete webhook endpoint
+      responses:
+        '204':
+          description: Webhook deleted
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [Events]
+      summary: List events
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Event list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+
+  /organizations:
+    get:
+      operationId: listOrganizations
+      tags: [Organizations]
+      summary: List organizations
+      responses:
+        '200':
+          description: Organization list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationList'
+    post:
+      operationId: createOrganization
+      tags: [Organizations]
+      summary: Create an organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCreate'
+      responses:
+        '201':
+          description: Organization created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [Users]
+      summary: Get current user
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Bearer dp_live_... or dp_test_...'
+
+  parameters:
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    startingAfter:
+      name: starting_after
+      in: query
+      schema:
+        type: string
+    endingBefore:
+      name: ending_before
+      in: query
+      schema:
+        type: string
+    assetId:
+      name: assetId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^ast_[a-zA-Z0-9]+$'
+    ownerId:
+      name: ownerId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^own_[a-zA-Z0-9]+$'
+    ownershipId:
+      name: ownershipId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^ownr_[a-zA-Z0-9]+$'
+    dividendId:
+      name: dividendId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^div_[a-zA-Z0-9]+$'
+    documentId:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^doc_[a-zA-Z0-9]+$'
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [type, message]
+          properties:
+            type:
+              type: string
+              example: invalid_request_error
+            message:
+              type: string
+            code:
+              type: string
+            param:
+              type: string
+            request_id:
+              type: string
+
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          format: double
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: USD
+
+    Metadata:
+      type: object
+      additionalProperties:
+        type: string
+      maxProperties: 50
+
+    PaginatedList:
+      type: object
+      required: [object, data, has_more]
+      properties:
+        object:
+          type: string
+        data:
+          type: array
+          items: {}
+        has_more:
+          type: boolean
+        url:
+          type: string
+
+    AssetType:
+      type: string
+      enum:
+        - residential_rental
+        - commercial_rental
+        - apartment
+        - warehouse
+        - farmland
+        - solar_farm
+        - wind_farm
+        - timberland
+        - data_center
+        - fiber_network
+        - cell_tower
+        - gpu_cluster
+        - royalty
+        - intellectual_property
+        - patent
+        - music_catalog
+        - revenue_share
+        - other
+
+    AssetStatus:
+      type: string
+      enum: [draft, active, registered, archived, suspended]
+
+    Asset:
+      type: object
+      required: [id, object, name, type, status, created_at]
+      properties:
+        id:
+          type: string
+          example: ast_1a2b3c4d5e
+        object:
+          type: string
+          const: asset
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/AssetType'
+        status:
+          $ref: '#/components/schemas/AssetStatus'
+        description:
+          type: string
+        valuation:
+          $ref: '#/components/schemas/Money'
+        legal_owner_id:
+          type: string
+        distribution_schedule:
+          type: string
+          enum: [weekly, biweekly, monthly, quarterly, semi_annual, annual, custom]
+        compliance_status:
+          type: string
+          enum: [pending, verified, flagged, rejected]
+        smart_contract_address:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AssetCreate:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/AssetType'
+        description:
+          type: string
+        valuation:
+          $ref: '#/components/schemas/Money'
+        legal_owner_id:
+          type: string
+        distribution_schedule:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    AssetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        valuation:
+          $ref: '#/components/schemas/Money'
+        distribution_schedule:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    AssetList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            object:
+              const: list
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Asset'
+
+    OwnerType:
+      type: string
+      enum: [individual, entity, trust, fund, reit]
+
+    Owner:
+      type: object
+      required: [id, object, type, created_at]
+      properties:
+        id:
+          type: string
+          example: own_1a2b3c4d5e
+        object:
+          type: string
+          const: owner
+        type:
+          $ref: '#/components/schemas/OwnerType'
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        tax_id:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        compliance_status:
+          type: string
+          enum: [pending, verified, flagged, rejected]
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        created_at:
+          type: string
+          format: date-time
+
+    OwnerCreate:
+      type: object
+      required: [type, name]
+      properties:
+        type:
+          $ref: '#/components/schemas/OwnerType'
+        name:
+          type: string
+        email:
+          type: string
+        tax_id:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    OwnerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    OwnerList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Owner'
+
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postal_code:
+          type: string
+        country:
+          type: string
+
+    Ownership:
+      type: object
+      required: [id, object, asset_id, owner_id, percentage, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: ownership
+        asset_id:
+          type: string
+        owner_id:
+          type: string
+        percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        beneficial:
+          type: boolean
+        effective_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+
+    OwnershipCreate:
+      type: object
+      required: [asset_id, owner_id, percentage]
+      properties:
+        asset_id:
+          type: string
+        owner_id:
+          type: string
+        percentage:
+          type: number
+        beneficial:
+          type: boolean
+        effective_date:
+          type: string
+          format: date
+
+    OwnershipUpdate:
+      type: object
+      properties:
+        percentage:
+          type: number
+        beneficial:
+          type: boolean
+
+    OwnershipTransfer:
+      type: object
+      required: [to_owner_id, percentage]
+      properties:
+        to_owner_id:
+          type: string
+        percentage:
+          type: number
+        effective_date:
+          type: string
+          format: date
+        reason:
+          type: string
+
+    OwnershipSplit:
+      type: object
+      required: [splits]
+      properties:
+        splits:
+          type: array
+          items:
+            type: object
+            required: [owner_id, percentage]
+            properties:
+              owner_id:
+                type: string
+              percentage:
+                type: number
+
+    OwnershipMerge:
+      type: object
+      required: [ownership_ids, to_owner_id]
+      properties:
+        ownership_ids:
+          type: array
+          items:
+            type: string
+        to_owner_id:
+          type: string
+
+    OwnershipList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Ownership'
+
+    OwnershipHistoryList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                type: object
+                properties:
+                  ownership:
+                    $ref: '#/components/schemas/Ownership'
+                  action:
+                    type: string
+                    enum: [created, transferred, split, merged, updated]
+                  timestamp:
+                    type: string
+                    format: date-time
+
+    DividendStatus:
+      type: string
+      enum: [pending, processing, completed, cancelled, failed]
+
+    Dividend:
+      type: object
+      required: [id, object, asset_id, amount, status, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: dividend
+        asset_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          $ref: '#/components/schemas/DividendStatus'
+        schedule:
+          type: string
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        issued_at:
+          type: string
+          format: date-time
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        created_at:
+          type: string
+          format: date-time
+
+    DividendCreate:
+      type: object
+      required: [asset_id, amount]
+      properties:
+        asset_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        schedule:
+          type: string
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    DividendUpdate:
+      type: object
+      properties:
+        amount:
+          $ref: '#/components/schemas/Money'
+        schedule:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+
+    DividendList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Dividend'
+
+    Revenue:
+      type: object
+      required: [id, object, asset_id, amount, period, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: revenue
+        asset_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        period:
+          type: string
+          format: date
+        source:
+          type: string
+        description:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    RevenueCreate:
+      type: object
+      required: [asset_id, amount, period]
+      properties:
+        asset_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        period:
+          type: string
+          format: date
+        source:
+          type: string
+        description:
+          type: string
+
+    RevenueList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Revenue'
+
+    RevenueForecast:
+      type: object
+      properties:
+        asset_id:
+          type: string
+        forecasts:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+                format: date
+              projected_amount:
+                $ref: '#/components/schemas/Money'
+              confidence:
+                type: number
+
+    RevenueReport:
+      type: object
+      properties:
+        asset_id:
+          type: string
+        period:
+          type: string
+        total_revenue:
+          $ref: '#/components/schemas/Money'
+        total_distributions:
+          $ref: '#/components/schemas/Money'
+        net_income:
+          $ref: '#/components/schemas/Money'
+        breakdown:
+          type: array
+          items:
+            type: object
+
+    DocumentType:
+      type: string
+      enum: [deed, contract, lease, image, pdf, tax_form, appraisal, insurance, other]
+
+    Document:
+      type: object
+      required: [id, object, asset_id, type, name, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: document
+        asset_id:
+          type: string
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+        size_bytes:
+          type: integer
+        mime_type:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    DocumentList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Document'
+
+    RegistryEntry:
+      type: object
+      required: [id, object, asset_id, status, registered_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: registry_entry
+        asset_id:
+          type: string
+        registry_number:
+          type: string
+        status:
+          type: string
+          enum: [registered, transferred, archived]
+        title_holder_id:
+          type: string
+        jurisdiction:
+          type: string
+        registered_at:
+          type: string
+          format: date-time
+
+    RegistryRegister:
+      type: object
+      required: [asset_id, title_holder_id, jurisdiction]
+      properties:
+        asset_id:
+          type: string
+        title_holder_id:
+          type: string
+        jurisdiction:
+          type: string
+
+    RegistryUpdate:
+      type: object
+      properties:
+        title_holder_id:
+          type: string
+        jurisdiction:
+          type: string
+
+    TitleTransfer:
+      type: object
+      required: [to_owner_id]
+      properties:
+        to_owner_id:
+          type: string
+        effective_date:
+          type: string
+          format: date
+
+    AuditEvent:
+      type: object
+      required: [id, object, action, actor, resource, timestamp]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: audit_event
+        action:
+          type: string
+        actor:
+          type: object
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+              enum: [user, service_account, system]
+            ip_address:
+              type: string
+        resource:
+          type: object
+          properties:
+            type:
+              type: string
+            id:
+              type: string
+        previous_value:
+          type: object
+        new_value:
+          type: object
+        reason:
+          type: string
+        signature:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    AuditEventList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AuditEvent'
+
+    ComplianceStatus:
+      type: string
+      enum: [pending, in_progress, passed, failed, expired]
+
+    ComplianceCheck:
+      type: object
+      required: [id, object, type, status, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: compliance_check
+        type:
+          type: string
+          enum: [kyc, aml, entity_verification, sanctions, tax_documentation, ownership_verification]
+        owner_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComplianceStatus'
+        results:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+
+    ComplianceCheckCreate:
+      type: object
+      required: [type, owner_id]
+      properties:
+        type:
+          type: string
+          enum: [kyc, aml, entity_verification, sanctions, tax_documentation, ownership_verification]
+        owner_id:
+          type: string
+
+    ComplianceCheckList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ComplianceCheck'
+
+    Notification:
+      type: object
+      required: [id, object, channel, status, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: notification
+        channel:
+          type: string
+          enum: [email, sms, push, webhook, slack, teams, discord]
+        status:
+          type: string
+          enum: [queued, sent, delivered, failed]
+        recipient:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    NotificationCreate:
+      type: object
+      required: [channel, recipient, template]
+      properties:
+        channel:
+          type: string
+        recipient:
+          type: string
+        template:
+          type: string
+        data:
+          type: object
+
+    Webhook:
+      type: object
+      required: [id, object, url, events, status, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: webhook
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        secret:
+          type: string
+        status:
+          type: string
+          enum: [enabled, disabled]
+        created_at:
+          type: string
+          format: date-time
+
+    WebhookCreate:
+      type: object
+      required: [url, events]
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+
+    WebhookUpdate:
+      type: object
+      properties:
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [enabled, disabled]
+
+    WebhookList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Webhook'
+
+    Event:
+      type: object
+      required: [id, object, type, data, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: event
+        type:
+          type: string
+        data:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+
+    EventList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Event'
+
+    Organization:
+      type: object
+      required: [id, object, name, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: organization
+        name:
+          type: string
+        slug:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    OrganizationCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+
+    OrganizationList:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedList'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Organization'
+
+    User:
+      type: object
+      required: [id, object, email, created_at]
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          const: user
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, developer, viewer]
+        organization_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.dividend.properties/v1/asset.json",
+  "title": "Asset",
+  "type": "object",
+  "required": ["id", "object", "name", "type", "status", "created_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ast_[a-zA-Z0-9]+$",
+      "description": "Unique asset identifier"
+    },
+    "object": {
+      "type": "string",
+      "const": "asset"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "residential_rental",
+        "commercial_rental",
+        "apartment",
+        "warehouse",
+        "farmland",
+        "solar_farm",
+        "wind_farm",
+        "timberland",
+        "data_center",
+        "fiber_network",
+        "cell_tower",
+        "gpu_cluster",
+        "royalty",
+        "intellectual_property",
+        "patent",
+        "music_catalog",
+        "revenue_share",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "active", "registered", "archived", "suspended"]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "valuation": {
+      "$ref": "money.json"
+    },
+    "legal_owner_id": {
+      "type": "string",
+      "pattern": "^own_[a-zA-Z0-9]+$"
+    },
+    "distribution_schedule": {
+      "type": "string",
+      "enum": ["weekly", "biweekly", "monthly", "quarterly", "semi_annual", "annual", "custom"]
+    },
+    "compliance_status": {
+      "type": "string",
+      "enum": ["pending", "verified", "flagged", "rejected"]
+    },
+    "smart_contract_address": {
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "metadata.json"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}
